@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Alveos One — Piezo Haptic (PVT1)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111418" />
+  <title>Alveos One — Feel sweep (PVT1)</title>
   <style>
     :root {
       --bg: #111418;
@@ -12,366 +13,178 @@
       --fg: #e6e8eb;
       --muted: #8b94a0;
       --accent: #4cc2ff;
-      --accent2: #ff7a59;
       --ok: #4ade80;
       --err: #ef4444;
       --warn: #facc15;
       --border: #2c333d;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--fg);
-      padding: 20px;
+      padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+               max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      touch-action: manipulation;
     }
-    h1 { font-size: 20px; margin: 0 0 16px; }
-    h2 { font-size: 14px; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    h1 { font-size: 18px; margin: 0 0 12px; }
+    h2 { font-size: 12px; margin: 0 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .hint { color: var(--muted); font-size: 13px; line-height: 1.45; }
     button {
-      background: var(--panel2);
-      color: var(--fg);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
+      background: var(--panel2); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 10px; font-size: 16px; padding: 12px 16px; min-height: 48px; cursor: pointer;
     }
-    button:hover:not(:disabled) { background: #2d3540; }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    button.primary { background: var(--accent); color: #001b2b; border-color: var(--accent); font-weight: 600; }
-    button.danger { background: var(--err); border-color: var(--err); color: white; }
-    button.warn { background: var(--accent2); border-color: var(--accent2); color: #2b1300; font-weight: 600; }
-    button.seg { border-radius: 0; margin: 0; }
-    button.seg:first-child { border-radius: 6px 0 0 6px; }
-    button.seg:last-child { border-radius: 0 6px 6px 0; }
-    button.seg.on { background: var(--accent); color: #001b2b; border-color: var(--accent); font-weight: 600; }
-    .segs { display: inline-flex; }
-    input[type="number"], select, input[type="text"] {
-      background: var(--panel2);
-      color: var(--fg);
-      border: 1px solid var(--border);
-      padding: 6px 8px;
-      border-radius: 4px;
-      font-size: 13px;
+    button:disabled { opacity: 0.4; }
+    button.primary { background: var(--accent); color: #001b2b; border-color: var(--accent); font-weight: 700; }
+    button.danger { background: var(--err); border-color: var(--err); color: #fff; font-weight: 600; }
+    button.wide { width: 100%; }
+    .segs { display: flex; }
+    .segs button { flex: 1; border-radius: 0; }
+    .segs button:first-child { border-radius: 10px 0 0 10px; }
+    .segs button:last-child { border-radius: 0 10px 10px 0; }
+    .segs button.on { background: var(--accent); color: #001b2b; border-color: var(--accent); font-weight: 700; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .grid.three { grid-template-columns: 1fr 1fr 1fr; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .field input, .field select {
+      background: var(--panel2); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px; font-size: 16px; width: 100%; min-height: 44px;
     }
-    input[type="number"] { width: 84px; }
-    input[type="text"] { min-width: 320px; flex: 1; font-family: monospace; }
-    input[type="range"] { width: 280px; accent-color: var(--accent); }
-    label { font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
-    .status { padding: 6px 10px; border-radius: 4px; font-size: 12px; font-family: monospace; }
+    .check { display: flex; align-items: center; gap: 10px; font-size: 15px; margin-top: 12px; }
+    .check input { width: 22px; height: 22px; accent-color: var(--accent); }
+    .status { font-family: monospace; font-size: 13px; padding: 8px 10px; border-radius: 8px; margin-top: 10px; }
     .status.ok { background: #14361f; color: var(--ok); }
     .status.err { background: #3a1414; color: var(--err); }
     .status.idle { background: var(--panel2); color: var(--muted); }
     .status.busy { background: #13283a; color: var(--accent); }
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 10px;
-      font-size: 11px;
-      background: var(--panel2);
-      color: var(--muted);
-      margin-left: 8px;
-      text-transform: none;
-      letter-spacing: 0;
+    .plan { text-align: center; margin: 8px 0 0; }
+    .hidden { display: none !important; }
+
+    /* ---------- run screen ---------- */
+    #run {
+      position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg);
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+               max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      gap: 12px; user-select: none; -webkit-user-select: none;
     }
-    .pill.ok { background: #14361f; color: var(--ok); }
-    .pill.on { background: #13283a; color: var(--accent); }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .run-top { display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; }
+    .run-top .now { font-size: 30px; font-weight: 700; }
+    .run-top .meta { color: var(--muted); font-size: 15px; text-align: right; }
+    #mark {
+      flex: 1; width: 100%; border-radius: 24px; border: 2px solid #2f6b44;
+      background: #173322; color: var(--ok); font-size: 44px; font-weight: 800; letter-spacing: 0.04em;
+      touch-action: none; transition: background 0.08s;
+    }
+    #mark.gap { border-color: var(--border); background: #1a1f26; color: #6c8f78; }
+    #mark.flash { background: #2f8a4f; color: #fff; }
+    .run-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .run-bottom button { min-height: 64px; font-size: 18px; }
+    #run-warn { color: var(--warn); font-size: 13px; text-align: center; }
+
+    /* ---------- results ---------- */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; font-variant-numeric: tabular-nums; }
     th { color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; }
-    td input[type="number"] { width: 78px; }
-    tr.active td { background: #1a2a1e; }
-    .log {
-      background: #0a0d10;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 10px;
-      font-family: monospace;
-      font-size: 12px;
-      height: 150px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      color: #b8c0cc;
-    }
-    .log .t-info { color: var(--accent); }
+    tr.best td { background: #1a2a1e; }
+    .bar { display: inline-block; height: 10px; background: var(--ok); border-radius: 2px; vertical-align: middle; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .log { font-family: monospace; font-size: 12px; color: #b8c0cc; max-height: 140px; overflow-y: auto; white-space: pre-wrap; }
     .log .t-err { color: var(--err); }
     .log .t-ok { color: var(--ok); }
-    .big {
-      font-size: 34px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      min-width: 220px;
-    }
-    .feel-now { background: var(--panel2); border-radius: 8px; padding: 14px 18px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
-    .feel-now.flash { background: #1a3a24; }
-    .bar { display: inline-block; height: 10px; background: var(--ok); border-radius: 2px; vertical-align: middle; }
-    .warnbox { border-left: 3px solid var(--warn); padding: 6px 10px; background: #2a2614; color: #e8dca0; font-size: 12px; margin-top: 10px; }
-    kbd { background: var(--panel2); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; font-size: 12px; }
+    .log .t-info { color: var(--accent); }
   </style>
 </head>
 <body>
-<h1>Alveos One — Piezo Haptic (PVT1) <span class="pill" id="conn-pill">disconnected</span></h1>
 
-<div class="panel">
-  <h2>Connection</h2>
-  <div class="row">
-    <button id="connect" class="primary">Connect</button>
-    <button id="disconnect" disabled>Disconnect</button>
-    <span id="status" class="status idle">Idle</span>
-    <span class="pill" id="fmt-pill">tone format: —</span>
-    <span class="pill" id="hw-pill">haptic: —</span>
-    <span class="pill" id="play-pill">idle</span>
-  </div>
-  <div class="hint" style="margin-top: 8px;">
-    PAM8906 piezo driver: the piezo always sees a fixed ±18&nbsp;V two-level signal; what changes is when it switches.
-    <b>Square</b> — a square wave, duty 1..99&nbsp;% (50 = strongest fundamental).
-    <b>Sine</b> — a 10&nbsp;kHz carrier whose duty draws a sine, 20..1250&nbsp;Hz, the % is the amplitude; no harmonics, much more drive power — keep it short.
-    Needs Chrome/Edge (Web Bluetooth) over <code>file://</code>, <code>localhost</code> or https.
-  </div>
-</div>
+<!-- ================= setup ================= -->
+<div id="setup">
+  <h1>Alveos One — Feel sweep</h1>
 
-<div class="panel">
-  <h2>Quick tone</h2>
-  <div class="row">
+  <div class="panel">
+    <h2>Device</h2>
+    <button id="connect" class="primary wide">Connect</button>
+    <button id="disconnect" class="wide hidden" style="margin-top: 8px;">Disconnect</button>
+    <div id="status" class="status idle">Not connected</div>
+    <div id="caps" class="hint" style="margin-top: 6px;"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Settings</h2>
     <div class="segs">
-      <button class="seg on" data-wave="0" id="q-sq">Square</button>
-      <button class="seg" data-wave="1" id="q-sin">Sine</button>
+      <button data-wave="0" id="w-sq" class="on">Square</button>
+      <button data-wave="1" id="w-sin">Sine</button>
     </div>
-    <label>Hz <input type="number" id="q-freq" min="20" max="10000" value="230" /></label>
-    <input type="range" id="q-freq-slider" min="0" max="1000" value="0" />
-    <label><span id="q-duty-label">Duty %</span> <input type="number" id="q-duty" min="1" max="99" value="50" /></label>
-    <label>ms <input type="number" id="q-ms" min="1" max="65535" value="1500" /></label>
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <label><input type="checkbox" id="q-gate-on" /> Pulses</label>
-    <label>on ms <input type="number" id="q-gate-on-ms" min="1" max="65535" value="100" /></label>
-    <label>off ms <input type="number" id="q-gate-off-ms" min="0" max="65535" value="100" /></label>
-    <span class="hint" id="q-gate-info"></span>
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <button id="q-play" class="primary">▶ Play</button>
-    <button id="q-stop" class="danger">■ Stop</button>
-    <label><input type="checkbox" id="q-loop" /> Repeat until Stop</label>
-    <span class="hint">Space plays / stops while this panel's fields are not focused and the feel run is idle.</span>
-  </div>
-</div>
-
-<div class="panel">
-  <h2>Tone sequence <span class="pill" id="seq-count">0 tones</span></h2>
-  <div class="row">
-    <label>Pattern
-      <input type="text" id="pattern" value="230:100/100x5" spellcheck="false" />
-    </label>
-    <button id="pattern-load">→ Table</button>
-    <button id="pattern-play" class="primary">▶ Play pattern</button>
-  </div>
-  <div class="hint" style="margin-top: 6px;">
-    Same syntax as <code>haptic_sweep.py</code>: parts joined by <code>+</code>, each <code>[~]FREQ[@DUTY]:ON[/OFF][xN]</code>.
-    <code>~</code> = sine (then <code>@</code> is the amplitude). E.g. <code>20:100/100x25</code>, <code>~200@80:1500</code>, <code>230:80/80x2+230:80/600+230:80/80x2</code>.
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <label>Preset at
-      <input type="number" id="preset-hz" min="20" max="10000" value="230" /> Hz
-    </label>
-    <select id="preset">
-      <option value="continuous">Continuous 1.5 s</option>
-      <option value="slow">Slow pulses 300/150 ×4</option>
-      <option value="medium">Medium 120/80 ×8</option>
-      <option value="fast">Fast flutter 60/60 ×13</option>
-      <option value="vfast">Very fast 30/40 ×22</option>
-      <option value="taps">Tap-tap … tap-tap</option>
-      <option value="five">5 per second, 100/100 ×10</option>
-    </select>
-    <button id="preset-load">Load preset</button>
-    <span style="color: var(--border);">|</span>
-    <button id="seq-add">+ Add tone</button>
-    <button id="seq-clear">Clear</button>
-    <button id="seq-play" class="primary">▶ Play table</button>
-    <label>Loops <input type="number" id="seq-loops" min="1" max="999" value="1" style="width: 64px;" /></label>
-    <button id="seq-stop" class="danger">■ Stop</button>
-  </div>
-  <table>
-    <thead><tr><th>#</th><th>Wave</th><th>Hz</th><th>On ms</th><th>Pause ms</th><th>Duty / Amp %</th><th></th></tr></thead>
-    <tbody id="seq-body"></tbody>
-  </table>
-</div>
-
-<div class="panel" id="grad-panel">
-  <h2>Gradient <span class="pill" id="g-pill">idle</span></h2>
-  <div class="hint">
-    Every frequency from <i>From</i> to <i>To</i> in <i>Step</i> Hz steps, each for <i>ms per step</i>, back to back with no pauses.
-    The device takes at most 61 tones per write, so a long gradient goes out in 61-tone chunks, each sent as the previous one ends.
-    <kbd>Space</kbd> notes the frequency playing now, <kbd>Esc</kbd> stops.
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <div class="segs">
-      <button class="seg on" data-wave="0" id="g-sq">Square</button>
-      <button class="seg" data-wave="1" id="g-sin">Sine</button>
+    <div class="grid three">
+      <label class="field">From Hz <input type="number" inputmode="numeric" id="f-start" min="20" max="10000" value="20" /></label>
+      <label class="field">To Hz <input type="number" inputmode="numeric" id="f-stop" min="20" max="10000" value="200" /></label>
+      <label class="field">Step Hz <input type="number" inputmode="numeric" id="f-step" min="1" max="5000" value="10" /></label>
     </div>
-    <label>From <input type="number" id="g-from" min="20" max="10000" value="20" /></label>
-    <label>To <input type="number" id="g-to" min="20" max="10000" value="200" /></label>
-    <label>Step Hz <input type="number" id="g-step" min="1" max="5000" value="1" /></label>
-    <label>ms per step <input type="number" id="g-ms" min="1" max="65535" value="1000" /></label>
-    <label><span id="g-duty-label">Duty %</span> <input type="number" id="g-duty" min="1" max="99" value="50" /></label>
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <button id="g-square" class="primary">▶ Square gradient</button>
-    <button id="g-sine" class="primary">▶ Sine gradient</button>
-    <button id="g-stop" class="danger" disabled>■ Stop (Esc)</button>
-    <button id="g-mark" disabled>✓ Note (Space)</button>
-    <span class="hint" id="g-plan"></span>
-  </div>
-  <div class="feel-now" id="g-now-box" style="margin-top: 12px;">
-    <div><div class="hint">Now</div><div class="big" id="g-now">—</div></div>
-    <div><div class="hint">Elapsed</div><div class="big" id="g-elapsed" style="min-width: 160px;">—</div></div>
-  </div>
-  <div class="hint" style="margin-top: 8px;">Noted: <span id="g-marks">—</span></div>
-</div>
-
-<div class="panel" id="chirp-panel">
-  <h2>Chirp sweep <span class="pill" id="c-pill">idle</span></h2>
-  <div class="hint">
-    One continuous-phase sine whose frequency moves from <i>From</i> to <i>To</i> across <i>Duration</i>
-    (10 kHz carrier, 20..1250 Hz), generated on the device: no steps, no gaps. For frequency-response measurements.
-    Needs a firmware with the Haptic Sweep characteristic. <kbd>Esc</kbd> stops.
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <div class="segs">
-      <button class="seg on" id="c-log">Log</button>
-      <button class="seg" id="c-lin">Linear</button>
+    <div class="grid">
+      <label class="field"><span id="duty-label">Duty %</span> <input type="number" inputmode="numeric" id="f-duty" min="1" max="99" value="50" /></label>
+      <label class="field">Passes (0 = until Stop) <input type="number" inputmode="numeric" id="f-passes" min="0" max="99" value="0" /></label>
+      <label class="field">Tone ms <input type="number" inputmode="numeric" id="f-ms" min="100" max="65535" value="2000" /></label>
+      <label class="field">Gap ms <input type="number" inputmode="numeric" id="f-gap" min="0" max="65535" value="700" /></label>
     </div>
-    <label>From Hz <input type="number" id="c-from" min="20" max="1250" value="20" /></label>
-    <label>To Hz <input type="number" id="c-to" min="20" max="1250" value="1250" /></label>
-    <label>Duration s <input type="number" id="c-s" min="0.01" max="600" step="0.1" value="20" /></label>
-    <label>Amp % <input type="number" id="c-amp" min="1" max="100" value="100" /></label>
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <button id="c-start" class="primary">▶ Chirp</button>
-    <button id="c-stop" class="danger" disabled>■ Stop (Esc)</button>
-  </div>
-  <div class="feel-now" style="margin-top: 12px;">
-    <div><div class="hint">Now (host estimate)</div><div class="big" id="c-now">—</div></div>
-    <div><div class="hint">Elapsed</div><div class="big" id="c-elapsed" style="min-width: 160px;">—</div></div>
-  </div>
-</div>
-
-<div class="panel" id="env-panel">
-  <h2>Click / envelope <span class="pill" id="e-pill">idle</span></h2>
-  <div class="hint">
-    The piezo's average voltage follows straight lines from point to point (10 kHz carrier): it bends once instead of vibrating.
-    Points are <code>LEVEL:MS</code> separated by spaces: ramp to LEVEL (−100..100 % of the swing, 0 = 0 V) over MS (0 = step).
-    Starts at 0 V and jumps back to 0 V after the last point, so end on <code>0:…</code> for a soft release. Needs the Haptic Envelope characteristic.
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <button class="e-preset" data-pts="-60:0 100:8 100:20 0:30">Bugeja push</button>
-    <button class="e-preset" data-pts="100:1 0:15">Sharp click</button>
-    <button class="e-preset" data-pts="-100:0 100:4 0:12">Bipolar click</button>
-    <button class="e-preset" data-pts="100:2 0:10 0:60 100:2 0:10">Double click</button>
-    <button class="e-preset" data-pts="100:40 100:60 0:40">Soft push</button>
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <label style="flex: 1;">Points <input type="text" id="e-pts" style="width: 100%;" value="-60:0 100:8 100:20 0:30" /></label>
-    <label>Repeat <input type="number" id="e-rep" min="1" max="100" value="1" /></label>
-    <label>Gap ms <input type="number" id="e-gap" min="0" max="10000" value="300" /></label>
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <button id="e-play" class="primary">▶ Play</button>
-    <button id="e-stop" class="danger" disabled>■ Stop (Esc)</button>
-    <span class="hint" id="e-plan"></span>
-  </div>
-</div>
-
-<div class="panel" id="pulse-panel">
-  <h2>Pulse train (raw DIN) <span class="pill" id="p-pill">idle</span></h2>
-  <div class="hint">
-    DIN driven to raw 1 / 0 with 1&nbsp;µs resolution, no carrier, no keepalive.
-    Pairs are <code>HIGH:LOW</code> in µs separated by spaces; <code>N*HIGH:LOW</code> repeats a pair N times;
-    <code>0:LOW</code> is a pure low gap. The whole list plays Repeat times; DIN stays low after it.
-    A low over ~100&nbsp;ms lets the PAM8906 shut down (next edge pays ~770&nbsp;µs startup). Needs the Haptic Pulse characteristic.
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <button class="p-preset" data-pairs="27778:0" data-rep="1">Single 36 Hz</button>
-    <button class="p-preset" data-pairs="3*13889:13889" data-rep="1">Burst 36 Hz ×3</button>
-    <button class="p-preset" data-pairs="382:0" data-rep="1">Single 1308 Hz</button>
-    <button class="p-preset" data-pairs="5*382:383" data-rep="1">Burst 1308 Hz ×5</button>
-    <button class="p-preset" data-pairs="5*382:383 0:40000" data-rep="3">Clicks gap 40 ms</button>
-    <button class="p-preset" data-pairs="5*382:383 0:200000" data-rep="3">Clicks gap 200 ms</button>
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <label style="flex: 1;">Pairs µs <input type="text" id="p-pairs" style="width: 100%;" value="5*382:383 0:40000" /></label>
-    <label>Repeat <input type="number" id="p-rep" min="1" max="65535" value="3" /></label>
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <button id="p-play" class="primary" disabled>▶ Play</button>
-    <button id="p-stop" class="danger" disabled>■ Stop (Esc)</button>
-    <span class="hint" id="p-plan"></span>
-  </div>
-</div>
-
-<div class="panel" id="feel-panel">
-  <h2>Feel sweep <span class="pill" id="feel-pill">idle</span></h2>
-  <div class="hint">
-    Wear the device. Frequencies play one after another; press <kbd>Space</kbd> when one vibrates well,
-    <kbd>U</kbd> to undo the last mark, <kbd>Esc</kbd> to stop. A press up to 0.6&nbsp;s after a tone ends still counts for it.
-  </div>
-  <div class="row" style="margin-top: 10px;">
-    <div class="segs">
-      <button class="seg on" data-wave="0" id="f-sq">Square</button>
-      <button class="seg" data-wave="1" id="f-sin">Sine</button>
+    <label class="check"><input type="checkbox" id="f-gate-on" checked /> Pulses</label>
+    <div class="grid" id="gate-fields">
+      <label class="field">On ms <input type="number" inputmode="numeric" id="f-gate-on-ms" min="1" max="65535" value="100" /></label>
+      <label class="field">Off ms <input type="number" inputmode="numeric" id="f-gate-off-ms" min="0" max="65535" value="100" /></label>
     </div>
-    <label>From <input type="number" id="f-start" min="20" max="10000" value="20" /></label>
-    <label>to <input type="number" id="f-stop" min="20" max="10000" value="200" /></label>
-    <label>step Hz <input type="number" id="f-step" min="1" max="5000" value="10" /></label>
-    <label><span id="f-duty-label">Duty %</span> <input type="number" id="f-duty" min="1" max="99" value="50" /></label>
+    <div class="grid">
+      <label class="field">Order
+        <select id="f-order">
+          <option value="up">Low → high</option>
+          <option value="down">High → low</option>
+          <option value="shuffle">Random each pass</option>
+        </select>
+      </label>
+      <label class="field">Show frequency
+        <select id="f-show">
+          <option value="1">Yes</option>
+          <option value="0">No (blind)</option>
+        </select>
+      </label>
+    </div>
   </div>
-  <div class="row" style="margin-top: 10px;">
-    <label>Tone ms <input type="number" id="f-ms" min="100" max="65535" value="2000" /></label>
-    <label>Gap ms <input type="number" id="f-gap" min="0" max="65535" value="700" /></label>
-    <label><input type="checkbox" id="f-gate-on" checked /> Pulses</label>
-    <label>on <input type="number" id="f-gate-on-ms" min="1" max="65535" value="100" /></label>
-    <label>off <input type="number" id="f-gate-off-ms" min="0" max="65535" value="100" /></label>
-    <label>Order
-      <select id="f-order">
-        <option value="up">Low → high</option>
-        <option value="down">High → low</option>
-        <option value="shuffle">Random each pass</option>
-      </select>
-    </label>
-    <label>Passes <input type="number" id="f-passes" min="0" max="99" value="0" style="width: 64px;" /> <span class="hint">0 = until Esc</span></label>
+
+  <button id="start" class="primary wide" style="min-height: 64px; font-size: 20px;" disabled>▶ Start</button>
+  <div id="plan" class="hint plan"></div>
+  <div class="hint plan">Wear the device and tap the big button whenever a tone feels good.
+    A tap up to 0.6&nbsp;s after a tone ends still counts for it.</div>
+
+  <div class="panel hidden" id="results-panel" style="margin-top: 12px;">
+    <h2>Results</h2>
+    <table>
+      <thead><tr><th>Stimulus</th><th>Marked</th><th>Rate</th><th></th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+    <div class="row2">
+      <button id="export-json">Export JSON</button>
+      <button id="export-csv">Export CSV</button>
+    </div>
   </div>
-  <div class="row" style="margin-top: 12px;">
-    <button id="f-start-btn" class="primary">▶ Start</button>
-    <button id="f-stop-btn" class="danger" disabled>■ Stop (Esc)</button>
-    <button id="f-mark-btn" disabled>✓ Mark (Space)</button>
-    <button id="f-export-json">Export JSON</button>
-    <button id="f-export-csv">Export CSV</button>
-    <button id="f-reset">Clear results</button>
-    <span class="hint" id="f-plan"></span>
+
+  <div class="panel" style="margin-top: 12px;">
+    <h2>Log</h2>
+    <div class="log" id="log"></div>
   </div>
-  <div class="feel-now" id="feel-now" style="margin-top: 12px;">
-    <div><div class="hint">Now</div><div class="big" id="f-now">—</div></div>
-    <div><div class="hint">Pass</div><div class="big" id="f-pass" style="min-width: 80px;">—</div></div>
-    <div><div class="hint">Marks</div><div class="big" id="f-marks" style="min-width: 80px;">0</div></div>
-  </div>
-  <table>
-    <thead><tr><th>Stimulus</th><th>Marked</th><th>Rate</th><th></th></tr></thead>
-    <tbody id="f-results"></tbody>
-  </table>
 </div>
 
-<div class="panel">
-  <h2>Log</h2>
-  <div class="log" id="log"></div>
+<!-- ================= run ================= -->
+<div id="run" class="hidden">
+  <div class="run-top">
+    <div class="now" id="now">—</div>
+    <div class="meta">pass <span id="pass">—</span> · marks <span id="marks">0</span></div>
+  </div>
+  <button id="mark">FEEL IT</button>
+  <div id="run-warn" class="hidden"></div>
+  <div class="run-bottom">
+    <button id="undo">↶ Undo</button>
+    <button id="stop" class="danger">■ Stop</button>
+  </div>
 </div>
 
 <script>
@@ -383,19 +196,19 @@
   const HAPTIC_RTP_CHR_UUID = "a9d80102-4b2c-11ee-be56-0242ac120002";     // 0x00 stops a tone sequence
   const HAPTIC_STATUS_CHR_UUID = "a9d80104-4b2c-11ee-be56-0242ac120002";  // b0 available, b2 playing, b3 piezo
   const HAPTIC_TONES_CHR_UUID = "a9d80106-4b2c-11ee-be56-0242ac120002";   // N x tone
-  const HAPTIC_SWEEP_CHR_UUID = "a9d8010a-4b2c-11ee-be56-0242ac120002";   // u16 from, u16 to, u32 ms, u8 amp, u8 mode
-  const HAPTIC_ENV_CHR_UUID = "a9d8010b-4b2c-11ee-be56-0242ac120002";     // N x (s8 level %, u16 ramp ms)
-  const HAPTIC_PULSE_CHR_UUID = "a9d8010c-4b2c-11ee-be56-0242ac120002";   // u16 repeat, N x (u32 high us, u32 low us)
 
   const FREQ_MIN = 20, FREQ_MAX = 10000, SINE_MAX = 1250;
   const SQUARE = 0, SINE = 1;
   const MAX_TONES = 61;                  // 8-byte tones in one 495-byte write
   const REACTION_S = 0.15, LATE_PRESS_S = 0.6;
+  const SETTINGS_KEY = "alveos-feel-mobile";
+  const FIELDS = ["f-start", "f-stop", "f-step", "f-duty", "f-passes", "f-ms", "f-gap", "f-gate-on", "f-gate-on-ms", "f-gate-off-ms", "f-order", "f-show"];
 
   const $ = (id) => document.getElementById(id);
-  let device = null, tonesChar = null, rtpChar = null, statusChar = null, sweepChar = null, envChar = null, pulseChar = null;
+  let device = null, tonesChar = null, rtpChar = null, statusChar = null;
   let toneLen = 8;                        // 8 = duty + waveform, 7 = duty only, 6 = neither
   let writeChain = Promise.resolve();     // serialises GATT writes
+  let wave = SQUARE;
 
   /* ---------- log / status ---------- */
 
@@ -405,11 +218,43 @@
     if (kind) line.className = "t-" + kind;
     line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
     el.appendChild(line);
-    while (el.childNodes.length > 400) el.removeChild(el.firstChild);
+    while (el.childNodes.length > 300) el.removeChild(el.firstChild);
     el.scrollTop = el.scrollHeight;
   }
   function setStatus(text, kind = "idle") { const s = $("status"); s.textContent = text; s.className = "status " + kind; }
-  function pill(id, text, kind = "") { const p = $(id); p.textContent = text; p.className = "pill" + (kind ? " " + kind : ""); }
+
+  /* ---------- settings ---------- */
+
+  function saveSettings() {
+    const s = { wave };
+    for (const id of FIELDS) { const el = $(id); s[id] = el.type === "checkbox" ? el.checked : el.value; }
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (_) { /* private mode */ }
+  }
+  function loadSettings() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY)); } catch (_) { /* ignore */ }
+    if (!s) return;
+    for (const id of FIELDS) {
+      if (!(id in s)) continue;
+      const el = $(id);
+      if (el.type === "checkbox") el.checked = !!s[id]; else el.value = s[id];
+    }
+    if (s.wave === SINE) wave = SINE;
+  }
+
+  function setWave(w) {
+    wave = w;
+    $("w-sq").classList.toggle("on", w === SQUARE);
+    $("w-sin").classList.toggle("on", w === SINE);
+    const duty = $("f-duty");
+    $("duty-label").textContent = w === SINE ? "Amp %" : "Duty %";
+    duty.max = w === SINE ? 100 : 99;
+    if (w === SINE && +duty.value === 50) duty.value = 100;
+    if (w === SQUARE && +duty.value > 99) duty.value = 50;
+    updatePlan();
+  }
+  $("w-sq").onclick = () => setWave(SQUARE);
+  $("w-sin").onclick = () => setWave(SINE);
 
   /* ---------- tones ---------- */
 
@@ -423,8 +268,8 @@
       if (!(t.d >= 1 && t.d <= 99)) return `duty ${t.d} % outside 1..99`;
     }
     if (!(t.on >= 0 && t.on <= 65535 && t.off >= 0 && t.off <= 65535)) return "durations must be 0..65535 ms";
-    if (toneLen < 8 && t.w === SINE) return "this firmware has no sine drive (flash the new build)";
-    if (toneLen < 7 && t.d !== 50) return "this firmware has no duty control (flash the new build)";
+    if (toneLen < 8 && t.w === SINE) return "this firmware has no sine drive";
+    if (toneLen < 7 && t.d !== 50) return "this firmware has no duty control";
     return null;
   }
 
@@ -452,9 +297,7 @@
 
   async function playTones(tones) {
     if (!tonesChar) throw new Error("not connected");
-    if (tones.length === 0) throw new Error("no tones");
     if (tones.length > MAX_TONES) throw new Error(`${tones.length} tones, the device takes ${MAX_TONES}`);
-    for (const t of tones) { const e = checkTone(t); if (e) throw new Error(e); }
     await write(tonesChar, encode(tones));
   }
 
@@ -470,26 +313,6 @@
     return out;
   }
 
-  // [~]FREQ[@DUTY]:ON[/OFF][xN] parts joined by '+'.
-  function parsePattern(spec) {
-    const tones = [];
-    for (const raw of spec.split("+")) {
-      const part = raw.trim();
-      const m = /^(~?)(\d+)(?:@(\d+))?:(\d+)(?:\/(\d+))?(?:x(\d+))?$/.exec(part);
-      if (!m) throw new Error(`bad pattern part "${part}" (want [~]FREQ[@DUTY]:ON[/OFF][xN])`);
-      const w = m[1] ? SINE : SQUARE;
-      const t = { f: +m[2], on: +m[4], off: m[5] ? +m[5] : 0, d: m[3] ? +m[3] : (w === SINE ? 100 : 50), w };
-      const n = m[6] ? +m[6] : 1;
-      if (n < 1) throw new Error(`"${part}": count must be >= 1`);
-      for (let i = 0; i < n; i++) tones.push({ ...t });
-    }
-    if (tones.length > MAX_TONES) throw new Error(`${tones.length} tones, the device takes ${MAX_TONES}`);
-    tones[tones.length - 1].off = 0;
-    return tones;
-  }
-
-  const describe = (t) => `${t.w === SINE ? "~" : ""}${t.f} Hz ${t.w === SINE ? "amp" : "duty"} ${t.d}%`;
-
   /* ---------- connection ---------- */
 
   async function detectFormat() {
@@ -497,27 +320,31 @@
       try {
         await tonesChar.writeValueWithResponse(Uint8Array.from(bytes)); // 1000 Hz, 0 ms: silent
         toneLen = n;
-        const note = { 8: "duty + sine", 7: "duty, no sine", 6: "old: no duty, no sine" }[n];
-        pill("fmt-pill", `tone format: ${n} B (${note})`, n === 8 ? "ok" : "");
-        log(`Haptic Tones: ${n}-byte tones (${note}).`, n === 8 ? "ok" : "info");
-        if (n < 8) $("q-sin").disabled = $("f-sin").disabled = true;
+        log(`Haptic Tones: ${n}-byte tones.`, n === 8 ? "ok" : "info");
+        $("w-sin").disabled = n < 8;
+        if (n < 8 && wave === SINE) setWave(SQUARE);
         return;
-      } catch (e) { log(`Tone layout ${n} B refused: ${e.message}`, "info"); /* try the next layout */ }
+      } catch (e) { log(`Tone layout ${n} B refused: ${e.message}`, "info"); }
     }
     throw new Error("Haptic Tones refused every tone layout");
   }
 
   function showHapticStatus(v) {
-    const piezo = !!(v & 0x08), playing = !!(v & 0x04), avail = !!(v & 0x01);
-    pill("hw-pill", `haptic: ${avail ? "found" : "missing"}${piezo ? ", piezo" : ", not a piezo"}`, avail && piezo ? "ok" : "");
-    pill("play-pill", playing ? "playing" : "idle", playing ? "on" : "");
+    const piezo = !!(v & 0x08), avail = !!(v & 0x01);
+    $("caps").textContent = `Haptic ${avail ? "found" : "missing"}, ${piezo ? "piezo" : "not a piezo"} · ${toneLen}-byte tones`;
     return piezo;
+  }
+
+  function setConnected(on) {
+    $("connect").classList.toggle("hidden", on);
+    $("disconnect").classList.toggle("hidden", !on);
+    $("start").disabled = !on;
   }
 
   async function connect() {
     if (!navigator.bluetooth) {
-      log("Web Bluetooth not supported in this browser. Use Chrome/Edge over file://, https:// or localhost.", "err");
-      setStatus("Web Bluetooth unavailable", "err");
+      setStatus("Web Bluetooth unavailable in this browser", "err");
+      log("Use Chrome on Android (or Bluefy on iOS) over https.", "err");
       return;
     }
     try {
@@ -533,27 +360,16 @@
       tonesChar = await svc.getCharacteristic(HAPTIC_TONES_CHR_UUID).catch(() => null);
       rtpChar = await svc.getCharacteristic(HAPTIC_RTP_CHR_UUID).catch(() => null);
       statusChar = await svc.getCharacteristic(HAPTIC_STATUS_CHR_UUID).catch(() => null);
-      sweepChar = await svc.getCharacteristic(HAPTIC_SWEEP_CHR_UUID).catch(() => null);
-      $("c-start").disabled = !sweepChar;
-      if (!sweepChar) log("No Haptic Sweep characteristic: this firmware has no chirp.", "info");
-      envChar = await svc.getCharacteristic(HAPTIC_ENV_CHR_UUID).catch(() => null);
-      $("e-play").disabled = !envChar;
-      if (!envChar) log("No Haptic Envelope characteristic: this firmware has no clicks.", "info");
-      pulseChar = await svc.getCharacteristic(HAPTIC_PULSE_CHR_UUID).catch(() => null);
-      $("p-play").disabled = !pulseChar;
-      if (!pulseChar) log("No Haptic Pulse characteristic: this firmware has no raw pulse trains.", "info");
       if (!tonesChar) throw new Error("no Haptic Tones characteristic: not a piezo build");
+      await detectFormat();
       if (statusChar) {
         const piezo = showHapticStatus((await statusChar.readValue()).getUint8(0));
         if (!piezo) log("Haptic Status says the actuator is not a piezo: tones will be refused.", "err");
         statusChar.addEventListener("characteristicvaluechanged", (ev) => showHapticStatus(ev.target.value.getUint8(0)));
         await statusChar.startNotifications().catch(() => {});
       }
-      await detectFormat();
       setStatus(`Connected: ${device.name || device.id}`, "ok");
-      pill("conn-pill", device.name || "connected", "ok");
-      $("connect").disabled = true;
-      $("disconnect").disabled = false;
+      setConnected(true);
       log(`Connected to ${device.name || device.id}.`, "ok");
     } catch (e) {
       setStatus(`Error: ${e.message}`, "err");
@@ -564,467 +380,18 @@
   function onDisconnected() {
     log("Device disconnected.", "err");
     setStatus("Disconnected", "err");
-    pill("conn-pill", "disconnected");
-    pill("play-pill", "idle");
-    tonesChar = rtpChar = statusChar = sweepChar = envChar = pulseChar = null;
-    $("p-play").disabled = true;
-    pulseStop();
-    $("connect").disabled = false;
-    $("disconnect").disabled = true;
-    qLoop = false;
+    $("caps").textContent = "";
+    tonesChar = rtpChar = statusChar = null;
+    setConnected(false);
     if (feel.running) feelStop("disconnected");
-    if (grad.running) gradStop();
-    if (chirp.running) chirpFinish(true);
-    if (envRun.running) envStop();
   }
 
   $("connect").onclick = connect;
   $("disconnect").onclick = () => { if (device && device.gatt.connected) device.gatt.disconnect(); };
 
-  /* ---------- quick tone ---------- */
-
-  let qWave = SQUARE, qLoop = false, qTimer = null;
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-  function setWave(prefix, w) {
-    const sq = $(prefix + "-sq"), sn = $(prefix + "-sin");
-    sq.classList.toggle("on", w === SQUARE);
-    sn.classList.toggle("on", w === SINE);
-    const duty = $(prefix + "-duty"), label = $(prefix + "-duty-label");
-    label.textContent = w === SINE ? "Amp %" : "Duty %";
-    duty.max = w === SINE ? 100 : 99;
-    if (w === SINE && +duty.value === 50) duty.value = 100;
-    if (w === SQUARE && +duty.value > 99) duty.value = 50;
-  }
-
-  // Log scale slider 20..10000 Hz (20..1250 for a sine).
-  function sliderToHz(v) { const max = qWave === SINE ? SINE_MAX : FREQ_MAX; return Math.round(FREQ_MIN * Math.pow(max / FREQ_MIN, v / 1000)); }
-  function hzToSlider(f) { const max = qWave === SINE ? SINE_MAX : FREQ_MAX; return Math.round(1000 * Math.log(f / FREQ_MIN) / Math.log(max / FREQ_MIN)); }
-  $("q-freq-slider").oninput = (e) => { $("q-freq").value = sliderToHz(+e.target.value); };
-  $("q-freq").oninput = () => { const f = +$("q-freq").value; if (f >= FREQ_MIN) $("q-freq-slider").value = hzToSlider(f); };
-  $("q-freq-slider").value = hzToSlider(230);
-
-  $("q-sq").onclick = () => { qWave = SQUARE; setWave("q", qWave); $("q-freq-slider").value = hzToSlider(+$("q-freq").value); };
-  $("q-sin").onclick = () => {
-    qWave = SINE; setWave("q", qWave);
-    if (+$("q-freq").value > SINE_MAX) $("q-freq").value = SINE_MAX;
-    $("q-freq-slider").value = hzToSlider(+$("q-freq").value);
-  };
-
-  function quickTones() {
-    const f = +$("q-freq").value, d = +$("q-duty").value, ms = +$("q-ms").value;
-    if ($("q-gate-on").checked) return gated(f, d, qWave, ms, +$("q-gate-on-ms").value, +$("q-gate-off-ms").value);
-    return [{ f, on: ms, off: 0, d, w: qWave }];
-  }
-  function updateGateInfo() {
-    const on = +$("q-gate-on-ms").value, off = +$("q-gate-off-ms").value;
-    $("q-gate-info").textContent = on + off > 0 ? `${(1000 / (on + off)).toFixed(1)} per second` : "";
-  }
-  ["q-gate-on-ms", "q-gate-off-ms"].forEach((id) => $(id).addEventListener("input", updateGateInfo));
-  updateGateInfo();
-
-  async function quickPlay() {
-    try {
-      const tones = quickTones();
-      await playTones(tones);
-      log(`Play ${describe(tones[0])}, ${tones.length} tone(s), ${totalMs(tones)} ms`, "info");
-      if ($("q-loop").checked) {
-        qLoop = true;
-        clearTimeout(qTimer);
-        qTimer = setTimeout(() => { if (qLoop) quickPlay(); }, totalMs(tones));
-      }
-    } catch (e) { qLoop = false; log(`Play failed: ${e.message}`, "err"); }
-  }
-  async function quickStop() { qLoop = false; clearTimeout(qTimer); await stopTones(); }
-  $("q-play").onclick = quickPlay;
-  $("q-stop").onclick = quickStop;
-
-  /* ---------- sequence table ---------- */
-
-  let seq = parsePattern("230:100/100x5");
-
-  function renderSeq() {
-    const body = $("seq-body");
-    body.innerHTML = "";
-    seq.forEach((t, i) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${i + 1}</td>
-        <td><button data-k="w">${t.w === SINE ? "Sine" : "Square"}</button></td>
-        <td><input type="number" data-k="f" value="${t.f}" min="20" max="10000"></td>
-        <td><input type="number" data-k="on" value="${t.on}" min="0" max="65535"></td>
-        <td><input type="number" data-k="off" value="${t.off}" min="0" max="65535"></td>
-        <td><input type="number" data-k="d" value="${t.d}" min="1" max="100"></td>
-        <td><button data-k="dup" title="Duplicate">⎘</button> <button data-k="del" title="Remove">✕</button></td>`;
-      tr.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", () => { seq[i][inp.dataset.k] = +inp.value; updateSeqCount(); }));
-      tr.querySelector('[data-k="w"]').onclick = () => {
-        t.w = t.w === SINE ? SQUARE : SINE;
-        if (t.w === SINE && t.d === 50) t.d = 100;
-        if (t.w === SQUARE && t.d > 99) t.d = 50;
-        renderSeq();
-      };
-      tr.querySelector('[data-k="dup"]').onclick = () => { if (seq.length < MAX_TONES) { seq.splice(i + 1, 0, { ...t }); renderSeq(); } };
-      tr.querySelector('[data-k="del"]').onclick = () => { seq.splice(i, 1); renderSeq(); };
-      body.appendChild(tr);
-    });
-    updateSeqCount();
-  }
-  function updateSeqCount() { pill("seq-count", `${seq.length} / ${MAX_TONES} tones, ${totalMs(seq)} ms`); }
-
-  function presetPattern(name, f) {
-    return {
-      continuous: `${f}:1500`,
-      slow: `${f}:300/150x4`,
-      medium: `${f}:120/80x8`,
-      fast: `${f}:60/60x13`,
-      vfast: `${f}:30/40x22`,
-      taps: `${f}:80/80x2+${f}:80/600+${f}:80/80x2`,
-      five: `${f}:100/100x10`,
-    }[name];
-  }
-
-  $("pattern-load").onclick = () => { try { seq = parsePattern($("pattern").value); renderSeq(); } catch (e) { log(e.message, "err"); } };
-  $("pattern-play").onclick = async () => {
-    try { const t = parsePattern($("pattern").value); await playTones(t); log(`Pattern ${$("pattern").value}: ${t.length} tones, ${totalMs(t)} ms`, "info"); }
-    catch (e) { log(`Pattern failed: ${e.message}`, "err"); }
-  };
-  $("preset-load").onclick = () => {
-    const p = presetPattern($("preset").value, +$("preset-hz").value);
-    $("pattern").value = p;
-    try { seq = parsePattern(p); renderSeq(); } catch (e) { log(e.message, "err"); }
-  };
-  $("seq-add").onclick = () => { if (seq.length < MAX_TONES) { seq.push(seq.length ? { ...seq[seq.length - 1] } : { f: 230, on: 200, off: 100, d: 50, w: SQUARE }); renderSeq(); } };
-  $("seq-clear").onclick = () => { seq = []; renderSeq(); };
-
-  let seqRun = 0;
-  $("seq-play").onclick = async () => {
-    const run = ++seqRun, loops = Math.max(1, +$("seq-loops").value);
-    try {
-      for (let i = 0; i < loops && run === seqRun; i++) {
-        await playTones(seq);
-        log(`Table loop ${i + 1}/${loops}: ${seq.length} tones, ${totalMs(seq)} ms`, "info");
-        await sleep(totalMs(seq) + 50);
-      }
-    } catch (e) { log(`Play failed: ${e.message}`, "err"); }
-  };
-  $("seq-stop").onclick = async () => { seqRun++; await stopTones(); };
-  renderSeq();
-
-  /* ---------- gradient ---------- */
-
-  let gWave = SQUARE;
-  const grad = { running: false, stopReq: null, timer: null, marks: [], freqs: [], start: 0 };
-  $("g-sq").onclick = () => { gWave = SQUARE; setWave("g", gWave); updateGradPlan(); };
-  $("g-sin").onclick = () => { gWave = SINE; setWave("g", gWave); updateGradPlan(); };
-
-  function gradFreqs() {
-    const a = +$("g-from").value, b = +$("g-to").value, step = Math.max(1, +$("g-step").value);
-    const out = [];
-    if (a <= b) for (let f = a; f <= b; f += step) out.push(f);
-    else for (let f = a; f >= b; f -= step) out.push(f);
-    return out;
-  }
-  function fmtTime(s) { const m = Math.floor(s / 60); return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`; }
-  function updateGradPlan() {
-    const n = gradFreqs().length, ms = +$("g-ms").value;
-    $("g-plan").textContent = `${n} steps, ${fmtTime(n * ms / 1000)}, ${Math.ceil(n / MAX_TONES)} write(s)`;
-  }
-  ["g-from", "g-to", "g-step", "g-ms"].forEach((id) => $(id).addEventListener("input", updateGradPlan));
-  updateGradPlan();
-
-  // Index of the step playing now, from the host clock.
-  function gradIndex() {
-    const i = Math.floor((performance.now() - grad.start) / +$("g-ms").value);
-    return Math.min(Math.max(i, 0), grad.freqs.length - 1);
-  }
-
-  function gradWait(ms) {
-    return new Promise((resolve) => {
-      const t = setTimeout(() => { grad.stopReq = null; resolve(false); }, ms);
-      grad.stopReq = () => { clearTimeout(t); grad.stopReq = null; resolve(true); };
-    });
-  }
-
-  async function gradStart(wave) {
-    if (!tonesChar) { log("Connect first.", "err"); return; }
-    if (feel.running) { log("Stop the feel sweep first.", "err"); return; }
-    gWave = wave;
-    setWave("g", gWave);
-    const freqs = gradFreqs(), ms = +$("g-ms").value, d = +$("g-duty").value;
-    const tones = freqs.map((f) => ({ f, on: ms, off: 0, d, w: wave }));
-    if (!tones.length) { log("Gradient: empty range.", "err"); return; }
-    for (const t of tones) { const e = checkTone(t); if (e) { log(`Gradient: ${e}`, "err"); return; } }
-
-    Object.assign(grad, { running: true, marks: [], freqs, start: performance.now() });
-    if (document.activeElement) document.activeElement.blur();
-    $("g-square").disabled = $("g-sine").disabled = true;
-    $("g-stop").disabled = $("g-mark").disabled = false;
-    $("g-marks").textContent = "—";
-    pill("g-pill", wave === SINE ? "sine" : "square", "on");
-    const total = freqs.length * ms;
-    log(`Gradient ${wave === SINE ? "sine" : "square"} ${freqs[0]}→${freqs[freqs.length - 1]} Hz, ` +
-        `${freqs.length} steps × ${ms} ms = ${fmtTime(total / 1000)}`, "info");
-
-    grad.timer = setInterval(() => {
-      $("g-now").textContent = `${grad.freqs[gradIndex()]} Hz`;
-      $("g-elapsed").textContent = `${fmtTime((performance.now() - grad.start) / 1000)} / ${fmtTime(total / 1000)}`;
-    }, 100);
-
-    try {
-      for (let i = 0; i < tones.length && grad.running; i += MAX_TONES) {
-        const chunk = tones.slice(i, i + MAX_TONES);
-        // Keep the host clock on the device's schedule: chunk k starts at k * 61 steps.
-        const due = grad.start + i * ms;
-        const lead = due - performance.now();
-        if (lead > 0 && await gradWait(lead)) break;
-        await playTones(chunk);
-        if (i === 0) grad.start = performance.now();
-        const left = grad.start + (i + chunk.length) * ms - performance.now();
-        if (i + MAX_TONES >= tones.length && await gradWait(Math.max(0, left))) break;
-      }
-    } catch (e) {
-      log(`Gradient stopped: ${e.message}`, "err");
-    }
-    await gradFinish();
-  }
-
-  /* ---------- chirp (device-generated sweep) ---------- */
-
-  const chirp = { running: false, timer: null, start: 0, ms: 0, f0: 0, f1: 0, log: true };
-  let chirpLog = true;
-  $("c-log").onclick = () => { chirpLog = true; $("c-log").classList.add("on"); $("c-lin").classList.remove("on"); };
-  $("c-lin").onclick = () => { chirpLog = false; $("c-lin").classList.add("on"); $("c-log").classList.remove("on"); };
-
-  function chirpFreq(t) {
-    const x = Math.min(Math.max(t / chirp.ms, 0), 1);
-    return chirp.log ? chirp.f0 * Math.pow(chirp.f1 / chirp.f0, x) : chirp.f0 + (chirp.f1 - chirp.f0) * x;
-  }
-
-  async function chirpStart() {
-    if (!sweepChar) { log("Connect to a firmware with Haptic Sweep first.", "err"); return; }
-    if (grad.running || feel.running) { log("Stop the gradient / feel sweep first.", "err"); return; }
-    const f0 = Math.round(+$("c-from").value), f1 = Math.round(+$("c-to").value);
-    const ms = Math.round(+$("c-s").value * 1000), amp = Math.round(+$("c-amp").value);
-    if (!(f0 >= FREQ_MIN && f0 <= SINE_MAX && f1 >= FREQ_MIN && f1 <= SINE_MAX)) { log(`Chirp: frequencies must be ${FREQ_MIN}..${SINE_MAX} Hz`, "err"); return; }
-    if (!(ms >= 10 && ms <= 600000)) { log("Chirp: duration must be 0.01..600 s", "err"); return; }
-    if (!(amp >= 1 && amp <= 100)) { log("Chirp: amplitude must be 1..100 %", "err"); return; }
-
-    const buf = new Uint8Array(10), dv = new DataView(buf.buffer);
-    dv.setUint16(0, f0, true); dv.setUint16(2, f1, true); dv.setUint32(4, ms, true);
-    dv.setUint8(8, amp); dv.setUint8(9, chirpLog ? 1 : 0);
-    try {
-      await write(sweepChar, buf);
-    } catch (e) { log(`Chirp refused: ${e.message}`, "err"); return; }
-
-    Object.assign(chirp, { running: true, start: performance.now(), ms, f0, f1, log: chirpLog });
-    if (document.activeElement) document.activeElement.blur();
-    $("c-start").disabled = true; $("c-stop").disabled = false;
-    pill("c-pill", chirpLog ? "log" : "linear", "on");
-    log(`Chirp ${chirpLog ? "log" : "linear"} ${f0}→${f1} Hz over ${fmtTime(ms / 1000)}, amp ${amp}%`, "info");
-    chirp.timer = setInterval(() => {
-      const t = performance.now() - chirp.start;
-      $("c-now").textContent = `${Math.round(chirpFreq(t))} Hz`;
-      $("c-elapsed").textContent = `${fmtTime(t / 1000)} / ${fmtTime(ms / 1000)}`;
-      if (t >= ms) chirpFinish(false);
-    }, 100);
-  }
-
-  async function chirpFinish(stopped) {
-    if (!chirp.running) return;
-    chirp.running = false;
-    clearInterval(chirp.timer);
-    if (stopped) await stopTones();
-    $("c-start").disabled = !sweepChar; $("c-stop").disabled = true;
-    $("c-now").textContent = "—";
-    pill("c-pill", "idle");
-    log(`Chirp ${stopped ? "stopped" : "done"}.`, "ok");
-  }
-
-  $("c-start").onclick = chirpStart;
-  $("c-stop").onclick = () => chirpFinish(true);
-
-  /* ---------- click / envelope ---------- */
-
-  const envRun = { running: false, stopReq: null };
-
-  function parseEnv(spec) {
-    const pts = spec.trim().split(/[\s,]+/).filter(Boolean).map((part) => {
-      const m = /^(-?\d+):(\d+)$/.exec(part);
-      if (!m) throw new Error(`bad point "${part}" (want LEVEL:MS)`);
-      const level = +m[1], ms = +m[2];
-      if (level < -100 || level > 100) throw new Error(`"${part}": level must be -100..100`);
-      if (ms > 65535) throw new Error(`"${part}": ramp must be 0..65535 ms`);
-      return { level, ms };
-    });
-    if (!pts.length || pts.length > 64) throw new Error("1..64 points");
-    const total = pts.reduce((a, p) => a + p.ms, 0);
-    if (total < 1) throw new Error("the ramps must add up to at least 1 ms");
-    return { pts, total };
-  }
-
-  function envWait(ms) {
-    return new Promise((resolve) => {
-      const t = setTimeout(() => { envRun.stopReq = null; resolve(false); }, ms);
-      envRun.stopReq = () => { clearTimeout(t); envRun.stopReq = null; resolve(true); };
-    });
-  }
-
-  async function envPlay() {
-    if (!envChar) { log("Connect to a firmware with Haptic Envelope first.", "err"); return; }
-    if (grad.running || feel.running || chirp.running) { log("Stop the gradient / feel sweep / chirp first.", "err"); return; }
-    let env;
-    try { env = parseEnv($("e-pts").value); } catch (e) { log(`Envelope: ${e.message}`, "err"); return; }
-    const buf = new Uint8Array(env.pts.length * 3), dv = new DataView(buf.buffer);
-    env.pts.forEach((p, i) => { dv.setInt8(i * 3, p.level); dv.setUint16(i * 3 + 1, p.ms, true); });
-    const rep = Math.max(1, Math.min(100, Math.round(+$("e-rep").value))), gap = Math.max(0, +$("e-gap").value);
-
-    envRun.running = true;
-    if (document.activeElement) document.activeElement.blur();
-    $("e-play").disabled = true; $("e-stop").disabled = false;
-    pill("e-pill", "playing", "on");
-    log(`Envelope ${env.pts.map((p) => `${p.level}:${p.ms}`).join(" ")} (${env.total} ms) × ${rep}`, "info");
-    try {
-      for (let i = 0; i < rep && envRun.running; i++) {
-        $("e-plan").textContent = rep > 1 ? `${i + 1} / ${rep}` : "";
-        await write(envChar, buf);
-        if (await envWait(env.total + 30 + (i < rep - 1 ? gap : 0))) break;
-      }
-    } catch (e) {
-      log(`Envelope refused: ${e.message}`, "err");
-    }
-    const stopped = !envRun.running;
-    envRun.running = false;
-    if (stopped) await stopTones();
-    $("e-play").disabled = !envChar; $("e-stop").disabled = true;
-    $("e-plan").textContent = "";
-    pill("e-pill", "idle");
-    log(`Envelope ${stopped ? "stopped" : "done"}.`, "ok");
-  }
-
-  function envStop() {
-    if (!envRun.running) return;
-    envRun.running = false;
-    if (envRun.stopReq) envRun.stopReq();
-  }
-
-  document.querySelectorAll(".e-preset").forEach((b) => { b.onclick = () => { $("e-pts").value = b.dataset.pts; }; });
-  $("e-play").onclick = envPlay;
-  $("e-stop").onclick = envStop;
-
-  /* ---------- pulse train (raw DIN) ---------- */
-
-  const PULSE_PAIRS_MAX = 61, PULSE_MIN_US = 10, PULSE_TOTAL_MAX_US = 600e6, U32_MAX = 0xFFFFFFFF;
-  const pulseRun = { running: false, stopReq: null };
-
-  function parsePulse(spec) {
-    const pairs = [];
-    for (const part of spec.trim().split(/[\s,]+/).filter(Boolean)) {
-      const m = /^(?:(\d+)\*)?(\d+):(\d+)$/.exec(part);
-      if (!m) throw new Error(`bad pair "${part}" (want [N*]HIGH:LOW in µs)`);
-      const n = m[1] === undefined ? 1 : +m[1], hi = +m[2], lo = +m[3];
-      if (n < 1) throw new Error(`"${part}": N must be >= 1`);
-      if (hi > U32_MAX || lo > U32_MAX) throw new Error(`"${part}": µs must fit u32`);
-      if (hi + lo < PULSE_MIN_US) throw new Error(`"${part}": HIGH + LOW must be at least ${PULSE_MIN_US} µs`);
-      for (let i = 0; i < n; i++) pairs.push({ hi, lo });
-      if (pairs.length > PULSE_PAIRS_MAX) throw new Error(`more than ${PULSE_PAIRS_MAX} pairs after expansion`);
-    }
-    if (!pairs.length) throw new Error("no pairs");
-    return { pairs, passUs: pairs.reduce((a, p) => a + p.hi + p.lo, 0) };
-  }
-
-  function pulseWait(ms) {
-    return new Promise((resolve) => {
-      const t = setTimeout(() => { pulseRun.stopReq = null; resolve(false); }, ms);
-      pulseRun.stopReq = () => { clearTimeout(t); pulseRun.stopReq = null; resolve(true); };
-    });
-  }
-
-  async function pulsePlay() {
-    if (!pulseChar) { log("Connect to a firmware with Haptic Pulse first.", "err"); return; }
-    if (grad.running || feel.running || chirp.running || envRun.running) { log("Stop the other playback first.", "err"); return; }
-    let pt;
-    try { pt = parsePulse($("p-pairs").value); } catch (e) { log(`Pulse: ${e.message}`, "err"); return; }
-    const rep = Math.max(1, Math.min(65535, Math.round(+$("p-rep").value) || 1));
-    const totalUs = pt.passUs * rep;
-    if (totalUs > PULSE_TOTAL_MAX_US) { log(`Pulse: ${totalUs} µs total, the device takes at most 600 s`, "err"); return; }
-
-    const buf = new Uint8Array(2 + pt.pairs.length * 8), dv = new DataView(buf.buffer);
-    dv.setUint16(0, rep, true);
-    pt.pairs.forEach((p, i) => { dv.setUint32(2 + i * 8, p.hi, true); dv.setUint32(6 + i * 8, p.lo, true); });
-
-    pulseRun.running = true;
-    if (document.activeElement) document.activeElement.blur();
-    $("p-play").disabled = true; $("p-stop").disabled = false;
-    pill("p-pill", "playing", "on");
-    $("p-plan").textContent = `${pt.pairs.length} pairs × ${rep} = ${(totalUs / 1000).toFixed(3)} ms`;
-    log(`Pulse ${$("p-pairs").value.trim()} × ${rep} (${pt.pairs.length} pairs, ${(totalUs / 1000).toFixed(3)} ms)`, "info");
-    try {
-      await write(pulseChar, buf);
-      await pulseWait(Math.ceil(totalUs / 1000) + 50);
-    } catch (e) {
-      log(`Pulse refused: ${e.message}`, "err");
-    }
-    const stopped = !pulseRun.running;
-    pulseRun.running = false;
-    if (stopped && pulseChar) await stopTones();
-    $("p-play").disabled = !pulseChar; $("p-stop").disabled = true;
-    $("p-plan").textContent = "";
-    pill("p-pill", "idle");
-    log(`Pulse ${stopped ? "stopped" : "done"}.`, "ok");
-  }
-
-  function pulseStop() {
-    if (!pulseRun.running) return;
-    pulseRun.running = false;
-    if (pulseRun.stopReq) pulseRun.stopReq();
-  }
-
-  document.querySelectorAll(".p-preset").forEach((b) => {
-    b.onclick = () => { $("p-pairs").value = b.dataset.pairs; $("p-rep").value = b.dataset.rep || "1"; };
-  });
-  $("p-play").onclick = pulsePlay;
-  $("p-stop").onclick = pulseStop;
-
-  function gradStop() {
-    if (!grad.running) return;
-    grad.running = false;
-    if (grad.stopReq) grad.stopReq();
-  }
-
-  async function gradFinish() {
-    const stopped = grad.running === false;
-    grad.running = false;
-    clearInterval(grad.timer);
-    await stopTones();
-    $("g-square").disabled = $("g-sine").disabled = false;
-    $("g-stop").disabled = $("g-mark").disabled = true;
-    $("g-now").textContent = "—";
-    pill("g-pill", "idle");
-    log(`Gradient ${stopped ? "stopped" : "done"}. Noted: ${grad.marks.length ? grad.marks.join(", ") + " Hz" : "nothing"}`, "ok");
-  }
-
-  function gradMark() {
-    if (!grad.running) return;
-    const f = grad.freqs[gradIndex()];
-    grad.marks.push(f);
-    $("g-marks").textContent = grad.marks.map((x) => `${x} Hz`).join(", ");
-    const box = $("g-now-box");
-    box.classList.add("flash");
-    setTimeout(() => box.classList.remove("flash"), 180);
-    log(`✓ ${f} Hz`, "ok");
-  }
-
-  $("g-square").onclick = () => gradStart(SQUARE);
-  $("g-sine").onclick = () => gradStart(SINE);
-  $("g-stop").onclick = gradStop;
-  $("g-mark").onclick = gradMark;
-
   /* ---------- feel sweep ---------- */
 
-  let fWave = SQUARE;
-  $("f-sq").onclick = () => { fWave = SQUARE; setWave("f", fWave); updatePlan(); };
-  $("f-sin").onclick = () => { fWave = SINE; setWave("f", fWave); updatePlan(); };
-
-  const feel = { running: false, plays: [], presses: [], current: null, stopReq: null, results: [] };
+  const feel = { running: false, plays: [], presses: [], current: null, stopReq: null, results: [], settings: null };
 
   function feelStimuli() {
     const a = +$("f-start").value, b = +$("f-stop").value, step = Math.max(1, +$("f-step").value);
@@ -1033,17 +400,19 @@
     const d = +$("f-duty").value, ms = +$("f-ms").value;
     const gate = $("f-gate-on").checked ? [+$("f-gate-on-ms").value, +$("f-gate-off-ms").value] : null;
     return freqs.map((f) => {
-      const tones = gate ? gated(f, d, fWave, ms, gate[0], gate[1]) : [{ f, on: ms, off: 0, d, w: fWave }];
-      return { label: `${fWave === SINE ? "~" : ""}${f} Hz`, f, tones, dur: totalMs(tones) };
+      const tones = gate ? gated(f, d, wave, ms, gate[0], gate[1]) : [{ f, on: ms, off: 0, d, w: wave }];
+      return { label: `${wave === SINE ? "~" : ""}${f} Hz`, f, tones, dur: totalMs(tones) };
     });
   }
+
   function updatePlan() {
+    $("gate-fields").classList.toggle("hidden", !$("f-gate-on").checked);
     const st = feelStimuli(), gap = +$("f-gap").value;
     const pass = st.reduce((s, x) => s + x.dur + gap, 0) / 1000;
-    $("f-plan").textContent = `${st.length} steps, ~${pass.toFixed(0)} s per pass`;
+    $("plan").textContent = `${st.length} steps · ~${Math.floor(pass / 60)}:${String(Math.round(pass % 60)).padStart(2, "0")} per pass`;
+    saveSettings();
   }
-  ["f-start", "f-stop", "f-step", "f-ms", "f-gap", "f-gate-on", "f-gate-on-ms", "f-gate-off-ms"].forEach((id) => $(id).addEventListener("input", updatePlan));
-  updatePlan();
+  for (const id of FIELDS) { $(id).addEventListener("input", updatePlan); $(id).addEventListener("change", updatePlan); }
 
   function creditPresses() {
     for (const p of feel.plays) p.presses = 0;
@@ -1063,15 +432,16 @@
 
   function renderResults() {
     creditPresses();
-    const body = $("f-results");
+    $("results-panel").classList.toggle("hidden", !feel.results.length);
+    const body = $("results");
     body.innerHTML = "";
     const best = Math.max(0, ...feel.results.map((r) => r.marked / r.plays));
     for (const r of feel.results) {
       const rate = r.marked / r.plays;
       const tr = document.createElement("tr");
-      if (best > 0 && rate === best) tr.className = "active";
+      if (best > 0 && rate === best) tr.className = "best";
       tr.innerHTML = `<td>${r.label}</td><td>${r.marked} / ${r.plays}</td><td>${rate.toFixed(2)}</td>
-        <td><span class="bar" style="width:${Math.round(rate * 160)}px"></span></td>`;
+        <td><span class="bar" style="width:${Math.round(rate * 80)}px"></span></td>`;
       body.appendChild(tr);
     }
   }
@@ -1079,17 +449,17 @@
   function mark() {
     if (!feel.running) return;
     feel.presses.push(performance.now() / 1000);
-    $("f-marks").textContent = feel.presses.length;
-    const now = $("feel-now");
-    now.classList.add("flash");
-    setTimeout(() => now.classList.remove("flash"), 180);
+    $("marks").textContent = feel.presses.length;
+    const btn = $("mark");
+    btn.classList.add("flash");
+    setTimeout(() => btn.classList.remove("flash"), 160);
     const p = feel.current || feel.plays[feel.plays.length - 1];
     log(`✓ ${p ? p.label : "?"}`, "ok");
   }
   function undo() {
     if (!feel.running || !feel.presses.length) return;
     feel.presses.pop();
-    $("f-marks").textContent = feel.presses.length;
+    $("marks").textContent = feel.presses.length;
     log("Last mark removed.", "info");
   }
 
@@ -1100,19 +470,53 @@
     });
   }
 
+  // Keep the screen on during a run (best effort).
+  let wakeLock = null;
+  async function keepAwake(on) {
+    try {
+      if (on && "wakeLock" in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (_) { /* not available */ }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!feel.running) return;
+    if (document.visibilityState === "visible") keepAwake(true);
+    else log("Page went to background: timing may drift.", "err");
+  });
+
+  function showRun(on) {
+    $("setup").classList.toggle("hidden", on);
+    $("run").classList.toggle("hidden", !on);
+    if (!on) window.scrollTo(0, 0);
+  }
+
+  function setNow(label, playing) {
+    const show = $("f-show").value === "1";
+    $("now").textContent = playing ? (show ? label : "●") : "…";
+    $("mark").classList.toggle("gap", !playing);
+  }
+
   async function feelStart() {
     if (!tonesChar) { log("Connect first.", "err"); return; }
-    if (grad.running) { log("Stop the gradient first.", "err"); return; }
     const stimuli = feelStimuli();
     if (!stimuli.length) { log("No frequencies in range.", "err"); return; }
-    for (const s of stimuli) for (const t of s.tones) { const e = checkTone(t); if (e) { log(`Feel: ${e}`, "err"); return; } }
-    if (stimuli.some((s) => s.tones.length > MAX_TONES)) { log("Too many pulses per step.", "err"); return; }
+    for (const s of stimuli) for (const t of s.tones) { const e = checkTone(t); if (e) { log(`Settings: ${e}`, "err"); setStatus(e, "err"); return; } }
 
-    Object.assign(feel, { running: true, plays: [], presses: [], current: null, stopping: false });
+    feel.settings = {
+      wave: wave === SINE ? "sine" : "square", start: +$("f-start").value, stop: +$("f-stop").value, step: +$("f-step").value,
+      duty_or_amp: +$("f-duty").value, tone_ms: +$("f-ms").value, gap_ms: +$("f-gap").value,
+      gate: $("f-gate-on").checked ? [+$("f-gate-on-ms").value, +$("f-gate-off-ms").value] : null,
+      order: $("f-order").value, reaction_s: REACTION_S, late_press_s: LATE_PRESS_S,
+    };
+    Object.assign(feel, { running: true, plays: [], presses: [], current: null });
     if (document.activeElement) document.activeElement.blur();
-    $("f-start-btn").disabled = true; $("f-stop-btn").disabled = false; $("f-mark-btn").disabled = false;
-    $("f-marks").textContent = "0";
-    pill("feel-pill", "running", "on");
+    $("marks").textContent = "0";
+    $("pass").textContent = "—";
+    setNow("", false);
+    showRun(true);
+    keepAwake(true);
     const gap = +$("f-gap").value, passes = +$("f-passes").value, order = $("f-order").value;
     log(`Feel: ${stimuli.length} steps, order ${order}, ${passes || "∞"} passes.`, "info");
 
@@ -1120,7 +524,7 @@
     try {
       while (feel.running && (passes === 0 || pass < passes)) {
         pass++;
-        $("f-pass").textContent = pass;
+        $("pass").textContent = passes ? `${pass}/${passes}` : pass;
         const list = stimuli.slice();
         if (order === "down") list.reverse();
         if (order === "shuffle") for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
@@ -1131,11 +535,10 @@
           const play = { label: s.label, f: s.f, pass, t0, t1: t0 + s.dur / 1000 };
           feel.plays.push(play);
           feel.current = play;
-          $("f-now").textContent = s.label;
+          setNow(s.label, true);
           if (await waitOrStop(s.dur)) { play.t1 = performance.now() / 1000; break; }
           feel.current = null;
-          $("f-now").textContent = "…";
-          renderResults();
+          setNow("", false);
           if (await waitOrStop(gap)) break;
         }
       }
@@ -1156,19 +559,30 @@
     feel.running = false;
     feel.current = null;
     await stopTones();
-    $("f-start-btn").disabled = false; $("f-stop-btn").disabled = true; $("f-mark-btn").disabled = true;
-    $("f-now").textContent = "—";
-    pill("feel-pill", "idle");
+    keepAwake(false);
+    showRun(false);
     renderResults();
     const top = feel.results.filter((r) => r.marked > 0).sort((a, b) => b.marked / b.plays - a.marked / a.plays).slice(0, 5);
     log(`Feel done: ${feel.plays.length} tones, ${feel.presses.length} marks.` +
         (top.length ? ` Best: ${top.map((r) => `${r.label} (${r.marked}/${r.plays})`).join(", ")}` : " Nothing marked."), "ok");
   }
 
-  $("f-start-btn").onclick = feelStart;
-  $("f-stop-btn").onclick = () => feelStop();
-  $("f-mark-btn").onclick = mark;
-  $("f-reset").onclick = () => { feel.plays = []; feel.presses = []; feel.results = []; $("f-marks").textContent = "0"; renderResults(); };
+  $("start").onclick = feelStart;
+  $("stop").onclick = () => feelStop();
+  $("undo").onclick = undo;
+  // pointerdown, not click: fires on touch-down, so the mark time is the tap itself.
+  $("mark").addEventListener("pointerdown", (e) => { e.preventDefault(); mark(); });
+  $("mark").addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // Hardware keyboard still works: Space marks, U undoes, Esc stops.
+  document.addEventListener("keydown", (e) => {
+    if (!feel.running) return;
+    if (e.code === "Space") { e.preventDefault(); if (!e.repeat) mark(); }
+    else if (e.key === "u" || e.key === "U" || e.key === "Backspace") { e.preventDefault(); undo(); }
+    else if (e.key === "Escape") { e.preventDefault(); feelStop(); }
+  });
+
+  /* ---------- export ---------- */
 
   function download(name, text, type) {
     const a = document.createElement("a");
@@ -1178,65 +592,28 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   const stamp = () => new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-  $("f-export-json").onclick = () => {
+  $("export-json").onclick = () => {
     creditPresses();
     const t0 = feel.plays.length ? feel.plays[0].t0 : 0;
     download(`feel_${stamp()}.json`, JSON.stringify({
       device: device ? device.name : null,
-      settings: {
-        wave: fWave === SINE ? "sine" : "square", start: +$("f-start").value, stop: +$("f-stop").value, step: +$("f-step").value,
-        duty_or_amp: +$("f-duty").value, tone_ms: +$("f-ms").value, gap_ms: +$("f-gap").value,
-        gate: $("f-gate-on").checked ? [+$("f-gate-on-ms").value, +$("f-gate-off-ms").value] : null,
-        order: $("f-order").value, reaction_s: REACTION_S, late_press_s: LATE_PRESS_S,
-      },
+      settings: feel.settings,
       results: feel.results,
       plays: feel.plays.map((p) => ({ ...p, t0: +(p.t0 - t0).toFixed(3), t1: +(p.t1 - t0).toFixed(3) })),
       presses: feel.presses.map((t) => +(t - t0).toFixed(3)),
     }, null, 2), "application/json");
   };
-  $("f-export-csv").onclick = () => {
+  $("export-csv").onclick = () => {
     creditPresses();
     const rows = ["stimulus,hz,plays,marked,rate", ...feel.results.map((r) => `${r.label},${r.f},${r.plays},${r.marked},${(r.marked / r.plays).toFixed(2)}`)];
     download(`feel_${stamp()}.csv`, rows.join("\n") + "\n", "text/csv");
   };
 
-  /* ---------- keyboard ---------- */
+  /* ---------- init ---------- */
 
-  document.addEventListener("keydown", (e) => {
-    const typing = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement && document.activeElement.tagName);
-    if (grad.running) {
-      if (e.code === "Space") { e.preventDefault(); if (!e.repeat) gradMark(); }
-      else if (e.key === "Escape") { e.preventDefault(); gradStop(); }
-      return;
-    }
-    if (chirp.running) {
-      if (e.key === "Escape") { e.preventDefault(); chirpFinish(true); }
-      return;
-    }
-    if (envRun.running) {
-      if (e.key === "Escape") { e.preventDefault(); envStop(); }
-      return;
-    }
-    if (pulseRun.running) {
-      if (e.key === "Escape") { e.preventDefault(); pulseStop(); }
-      return;
-    }
-    if (feel.running) {
-      if (e.code === "Space") { e.preventDefault(); if (!e.repeat) mark(); }
-      else if (e.key === "u" || e.key === "U" || e.key === "Backspace") { e.preventDefault(); undo(); }
-      else if (e.key === "Escape") { e.preventDefault(); feelStop(); }
-      return;
-    }
-    if (typing) return;
-    if (e.code === "Space" && !e.repeat && tonesChar) {
-      e.preventDefault();
-      if (qLoop || $("play-pill").textContent === "playing") quickStop(); else quickPlay();
-    } else if (e.key === "Escape") {
-      quickStop();
-      seqRun++;
-    }
-  });
-
+  loadSettings();
+  setWave(wave);
+  if (!navigator.bluetooth) setStatus("Web Bluetooth unavailable: use Chrome on Android", "err");
   log("Ready. Connect to a PVT1 unit (piezo haptics).", "info");
 })();
 </script>
